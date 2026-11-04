@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. John Remaining Products - Visual Identification & Image Renaming Catalog</title>
+<style>
+  :root {
+    --bg-color: #0d1117;
+    --card-bg: #161b22;
+    --border-color: #30363d;
+    --text-primary: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #238636;
+    --accent-hover: #2ea043;
+    --accent-blue: #1f6feb;
+    --badge-bg: rgba(56, 139, 253, 0.15);
+    --badge-border: rgba(56, 139, 253, 0.4);
+    --success: #3fb950;
+    --code-bg: #090d13;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    line-height: 1.5;
+    padding: 30px 20px;
+  }
+  .header {
+    max-width: 1400px;
+    margin: 0 auto 30px auto;
+    padding: 24px;
+    background: linear-gradient(135deg, #16241f 0%, #161b22 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header h1 span {
+    color: #58a6ff;
+  }
+  .header p {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+  }
+  .stat-pill {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .stat-pill b { color: #58a6ff; font-weight: 700; }
+  .grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: #58a6ff;
+  }
+  .card-img-wrapper {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+  }
+  .card:hover .card-img {
+    transform: scale(1.04);
+  }
+  .badge-id {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(13, 17, 23, 0.85);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+  }
+  .badge-cat {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--badge-bg);
+    border: 1px solid var(--badge-border);
+    color: #58a6ff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 12px;
+  }
+  .card-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-grow: 1;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .meta-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .meta-label {
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .meta-value {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .proposed-box {
+    background: var(--code-bg);
+    border: 1px solid #21262d;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: #3fb950;
+    word-break: break-all;
+  }
+  .notes-box {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+    padding: 8px 10px;
+    border-radius: 6px;
+    border-left: 3px solid #58a6ff;
+  }
+  .tag-pill {
+    display: inline-block;
+    background: rgba(56, 139, 253, 0.15);
+    border: 1px solid rgba(56, 139, 253, 0.4);
+    color: #58a6ff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1><span>Dr. John</span> Remaining Products - Visual Identification & Renaming Manifest</h1>
+  <p>Detailed visual analysis of all 25 newly added photographs in <code>Dr-john/Dr.John Remaining products/</code> cross-referenced with official catalog documents (<code>Product (CAT) 01.docx</code> & <code>Razor (CAT) Details.docx</code>).</p>
+  
+  <div class="stats-bar">
+    <div class="stat-pill">Total Images: <b>25</b></div>
+    <div class="stat-pill">Adult Toothbrushes: <b>9</b> (Solo 5X, Safa-Care, Senator, Eco)</div>
+    <div class="stat-pill">Kids Toothbrushes: <b>6</b> (Double Fun, Kangaroo, Panda)</div>
+    <div class="stat-pill">Travel & Hajj Kits: <b>6</b> (Travel Pack, Handy Kit, Hajj/Umrah)</div>
+    <div class="stat-pill">Body Razors: <b>2</b> (Akae Supreme Pouch & Loose)</div>
+    <div class="stat-pill">Skin Science: <b>1</b> (Honey Lotion 15ml)</div>
+    <div class="stat-pill">Comparison Shot: <b>1</b> (Senator & Eco Pair)</div>
+  </div>
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#01 • 01.jpg</span>
+      <span class="badge-cat">DJ-K403</span>
+      <img src="Dr.John Remaining products/01.jpg" alt="Dr. John Double Fun Kids Dental Care With Fun (DJ-K403)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Double Fun Kids Dental Care With Fun (DJ-K403)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Blister Pack)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-double-fun-kids-dj-k403-pack.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Blister pack containing 2 toothbrushes (Green & Pink), 2 brush head caps, blue mini bike/scooter toy keychain, and fortune cat toy.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#02 • 02.jpg</span>
+      <span class="badge-cat">DJ-K403</span>
+      <img src="Dr.John Remaining products/02.jpg" alt="Dr. John Double Fun Kids Dental Care With Fun (DJ-K403)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Double Fun Kids Dental Care With Fun (DJ-K403)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Flat Lay Contents)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-double-fun-kids-dj-k403-loose.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Unpacked contents: 2 toothbrushes (Pink & Green), 2 caps, blue bike keychain, and lucky cat toy.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#03 • 03.jpg</span>
+      <span class="badge-cat">DJ-K410 (Kangaroo)</span>
+      <img src="Dr.John Remaining products/03.jpg" alt="Dr. John Happy Kids Kangaroo Toothbrush Set (DJ-K410)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Happy Kids Kangaroo Toothbrush Set (DJ-K410)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Blister Pack)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-happy-kids-kangaroo-dj-k410-pack.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Blister pack with blue & white kangaroo handle character toothbrush, cap, and red racing car toy.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#04 • 04.jpg</span>
+      <span class="badge-cat">DJ-K410 (Kangaroo)</span>
+      <img src="Dr.John Remaining products/04.jpg" alt="Dr. John Happy Kids Kangaroo Toothbrush Set (DJ-K410)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Happy Kids Kangaroo Toothbrush Set (DJ-K410)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Contents Flat Lay)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-happy-kids-kangaroo-dj-k410-loose.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Unpacked blue kangaroo standing toothbrush with suction feet, brush cap, and red racing car toy.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#05 • 05.jpg</span>
+      <span class="badge-cat">DJ-204</span>
+      <img src="Dr.John Remaining products/05.jpg" alt="Dr. John Travel Pack Dental & Shaving Kit (DJ-204)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Travel Pack Dental & Shaving Kit (DJ-204)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Blister Pack)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-travel-pack-dental-shaving-kit-dj-204-pack.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Blister pack titled 'Travel Pack Dental & Shaving Kit' containing adult toothbrush, cap, single-blade razor, 15ml shaving gel, and Dentonic toothpaste.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#06 • 06.jpg</span>
+      <span class="badge-cat">DJ-204</span>
+      <img src="Dr.John Remaining products/06.jpg" alt="Dr. John Travel Pack Dental & Shaving Kit (DJ-204)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Travel Pack Dental & Shaving Kit (DJ-204)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Kit Contents Flat Lay)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-travel-pack-dental-shaving-kit-dj-204-loose.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Unpacked kit contents: blue/white adult toothbrush, blue cap, white/green razor, Dr. John 15ml shaving gel, and Dentonic toothpaste tube.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#07 • 07.jpg</span>
+      <span class="badge-cat">DJ-205</span>
+      <img src="Dr.John Remaining products/07.jpg" alt="Dr. John Handy Travel Kit (DJ-205)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Handy Travel Kit (DJ-205)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Blister Pack)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-handy-travel-kit-dj-205-pack.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Blister pack titled 'Handy Travel Kit - Bon Voyage' containing green/white adult toothbrush, cap, 25ml Shower Gel Shampoo Handwash, 15ml Honey Lotion, and Dentonic toothpaste.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#08 • 08.jpg</span>
+      <span class="badge-cat">DJ-205</span>
+      <img src="Dr.John Remaining products/08.jpg" alt="Dr. John Handy Travel Kit (DJ-205)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Handy Travel Kit (DJ-205)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Kit Contents Flat Lay)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-handy-travel-kit-dj-205-loose.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Unpacked contents: green/white toothbrush, green cap, 25ml shower gel bottle, 15ml honey lotion bottle, and Dentonic toothpaste tube.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#09 • 09.jpg</span>
+      <span class="badge-cat">DJ-206</span>
+      <img src="Dr.John Remaining products/09.jpg" alt="Dr. John Hajj & Umrah Pack (DJ-206)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Hajj & Umrah Pack (DJ-206)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Blister Pack)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-hajj-umrah-pack-dj-206-pack.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Blister pack titled 'Hajj-Umrah Pack' in Arabic/English containing adult toothbrush, cap, fragrance-free shower gel (25ml), fragrance-free lotion (15ml), blue body razor, Dentonic toothpaste, and silver prayer beads (tasbih).
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#10 • 10.jpg</span>
+      <span class="badge-cat">DJ-206</span>
+      <img src="Dr.John Remaining products/10.jpg" alt="Dr. John Hajj & Umrah Pack (DJ-206)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Hajj & Umrah Pack (DJ-206)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Kit Contents Flat Lay)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-hajj-umrah-pack-dj-206-loose.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Unpacked kit contents: blue/white toothbrush, cap, fragrance-free shower gel bottle, fragrance-free lotion bottle, dark blue body razor, Dentonic toothpaste, and prayer beads.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#11 • 11.jpg</span>
+      <span class="badge-cat">DJ-K410 (Panda)</span>
+      <img src="Dr.John Remaining products/11.jpg" alt="Dr. John Happy Kids Panda Toothbrush Set (DJ-K410)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Happy Kids Panda Toothbrush Set (DJ-K410)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Blister Pack)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-happy-kids-panda-dj-k410-pack.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Blister pack with purple panda handle character toothbrush, brush cap, and purple sports car toy.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#12 • 12.jpg</span>
+      <span class="badge-cat">DJ-K410 (Panda)</span>
+      <img src="Dr.John Remaining products/12.jpg" alt="Dr. John Happy Kids Panda Toothbrush Set (DJ-K410)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Happy Kids Panda Toothbrush Set (DJ-K410)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Contents Flat Lay)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-happy-kids-panda-dj-k410-loose.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Unpacked standing panda toothbrush with purple suction feet, brush cap, and purple sports car toy.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#13 • 13.jpg</span>
+      <span class="badge-cat">DJ-209</span>
+      <img src="Dr.John Remaining products/13.jpg" alt="Dr. John Solo 5X Family Pack Toothbrushes (DJ-209)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Solo 5X Family Pack Toothbrushes (DJ-209)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Blister Pack)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-solo-5x-family-pack-dj-209-pack.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Blister pack titled 'SOLO 5X - 5 Pcs Toothbrush Set' containing 5 adult toothbrushes with individual matching color caps (Blue, Orange, White, Yellow, Pink).
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#14 • 14.jpg</span>
+      <span class="badge-cat">DJ-209</span>
+      <img src="Dr.John Remaining products/14.jpg" alt="Dr. John Solo 5X Family Pack Toothbrushes (DJ-209)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Solo 5X Family Pack Toothbrushes (DJ-209)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (5 Toothbrushes with Caps)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-solo-5x-family-pack-dj-209-loose.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Unpacked set of 5 Dr. John Solo toothbrushes with color-matched caps (Yellow, White, Pink, Blue, Orange).
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#15 • 15.jpg</span>
+      <span class="badge-cat">Skin Care / Mini</span>
+      <img src="Dr.John Remaining products/15.jpg" alt="Dr. John Honey Lotion With Almond Extract (15ml Bottle)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Honey Lotion With Almond Extract (15ml Bottle)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Single Product Bottle Shot</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-honey-lotion-almond-extract-15ml.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Dr. John Skin Science 15ml bottle: 'HONEY LOTION WITH ALMOND EXTRACT - Nourishes, Softens, Protects - For All Skin Types'.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#16 • 16.jpg</span>
+      <span class="badge-cat">Akae Single</span>
+      <img src="Dr.John Remaining products/16.jpg" alt="Dr. John Akae Supreme Body Razor (Single Pouch)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Akae Supreme Body Razor (Single Pouch)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Foil / Poly Pouch)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-akae-supreme-body-razor-pouch.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Yellow and orange sealed flow-wrap pouch: 'AKAE SUPREME BODY RAZOR - Swift Sharp - Dr. John' displaying single blade orange body razor with protective cap.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#17 • 17.jpg</span>
+      <span class="badge-cat">Akae Single</span>
+      <img src="Dr.John Remaining products/17.jpg" alt="Dr. John Akae Supreme Body Razor (Single Razor)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Akae Supreme Body Razor (Single Razor)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Single Razor)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-akae-supreme-body-razor-loose.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Unwrapped orange body hygiene razor with transparent protective cap.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#18 • 18.jpg</span>
+      <span class="badge-cat">DJ-303</span>
+      <img src="Dr.John Remaining products/18.jpg" alt="Dr. John Safa-Care Adult Toothbrush with Cap (DJ-303)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Safa-Care Adult Toothbrush with Cap (DJ-303)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Blister Pack)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-safacare-adult-toothbrush-dj-303-pack.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Blister card titled 'Dr. John Safa-care DJ-303 - Flexible & Strong - Oral Hygienic Cleaning' (Rs. 60/-) containing white & red toothbrush with cap.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#19 • 19.jpg</span>
+      <span class="badge-cat">DJ-303</span>
+      <img src="Dr.John Remaining products/19.jpg" alt="Dr. John Safa-Care Adult Toothbrush with Cap (DJ-303)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Safa-Care Adult Toothbrush with Cap (DJ-303)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Side Angle with Cap)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-safacare-adult-toothbrush-dj-303-loose-side.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Unpacked white and red adult toothbrush shown from side profile with removable head cap.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#20 • 20.jpg</span>
+      <span class="badge-cat">DJ-303</span>
+      <img src="Dr.John Remaining products/20.jpg" alt="Dr. John Safa-Care Adult Toothbrush (DJ-303)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Safa-Care Adult Toothbrush (DJ-303)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Front Bristle View)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-safacare-adult-toothbrush-dj-303-loose-front.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Front view of unpacked Dr. John Safa-Care toothbrush showing red & white bristle tufting and embossed safa-care logo on red grip.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#21 • 21.jpg</span>
+      <span class="badge-cat">Product # 702 (Pink)</span>
+      <img src="Dr.John Remaining products/21.jpg" alt="Dr. John Senator Adult Toothbrush with Travel Case (Product # 702)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Senator Adult Toothbrush with Travel Case (Product # 702)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Individual Hard Travel Case)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-senator-adult-toothbrush-case-pink-702.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Toothbrush enclosed in individual clear protective plastic travel container/case with Dr. John red label at bottom. Pink handle variant.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#22 • 22.jpg</span>
+      <span class="badge-cat">Product # 702 (Pink)</span>
+      <img src="Dr.John Remaining products/22.jpg" alt="Dr. John Senator Adult Toothbrush (Product # 702)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Senator Adult Toothbrush (Product # 702)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Out of Case)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-senator-adult-toothbrush-loose-pink-702.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> White and pink Senator adult toothbrush featuring ergonomic ribbed comfort thumb grip and bi-level soft bristles.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#23 • 23.jpg</span>
+      <span class="badge-cat">Product # 501/601 (Purple)</span>
+      <img src="Dr.John Remaining products/23.jpg" alt="Dr. John Eco Adult Toothbrush with Travel Case (Product # 501 / 601)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Eco Adult Toothbrush with Travel Case (Product # 501 / 601)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Pack Shot (Individual Hard Travel Case)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-eco-adult-toothbrush-case-purple-501.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Purple sculpted handle toothbrush in individual clear hard plastic travel case with Dr. John red label at bottom.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#24 • 24.jpg</span>
+      <span class="badge-cat">Product # 501/601 (Purple)</span>
+      <img src="Dr.John Remaining products/24.jpg" alt="Dr. John Eco Adult Toothbrush (Product # 501 / 601)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Eco Adult Toothbrush (Product # 501 / 601)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Loose Shot (Out of Case)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-eco-adult-toothbrush-loose-purple-501.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Solid purple Dr. John Eco toothbrush showing distinctive embossed hot-air balloon pattern on bottom of handle and finger grip contours.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img-wrapper">
+      <span class="badge-id">#25 • 25.jpg</span>
+      <span class="badge-cat">Product # 702 & # 501</span>
+      <img src="Dr.John Remaining products/25.jpg" alt="Dr. John Senator & Eco Adult Toothbrushes (Pair Comparison)" class="card-img" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-title">Dr. John Senator & Eco Adult Toothbrushes (Pair Comparison)</div>
+      <div class="meta-row">
+        <span class="meta-label">Shot Classification</span>
+        <span class="meta-value"><span class="tag-pill">Group / Pair Shot (Senator Pink & Eco Purple)</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Proposed Semantic Filename</span>
+        <div class="proposed-box">dr-john-senator-and-eco-toothbrushes-pair.jpg</div>
+      </div>
+      <div class="notes-box">
+        <b>Visual Analysis:</b> Side-by-side comparison of Dr. John Eco (Purple embossed handle) and Dr. John Senator (White & Pink ribbed handle) toothbrushes.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
